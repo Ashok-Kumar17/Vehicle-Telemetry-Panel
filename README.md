@@ -1,4 +1,7 @@
-# CAN Telemetry Dashboard
+# Vehicle Telemetry Panel
+
+A live CAN telemetry dashboard: FastAPI WebSockets streaming DBC-decoded signals to a Chart.js UI.
+
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
 ![WebSocket](https://img.shields.io/badge/WebSockets-black?style=flat&logo=websocket&logoColor=white)
@@ -6,7 +9,7 @@
 A real-time CAN bus telemetry server: replays a CAN log at (a multiple of)
 real speed, decodes signals against a DBC as they "arrive," and streams them
 over a WebSocket to a live-updating browser dashboard. Built as a companion
-to [can-diagnostic-assistant](https://github.com/Ashok-Kumar17/can-diagnostic-assistant)
+to [llm-diagnostic-assistant](https://github.com/Ashok-Kumar17/llm-diagnostic-assistant)
 -- that project answers natural-language questions about a completed log
 after the fact; this one is about watching a vehicle's signals live as they
 happen, the way a real telemetry dashboard would during a competition or
@@ -53,22 +56,39 @@ signal list itself is fully dynamic).
 
 ## Setup
 
-```bash
+Needs Python 3.10 to 3.13. The demo CAN log and DBC are bundled, so no hardware is needed.
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/Ashok-Kumar17/Vehicle-Telemetry-Panel.git
+cd Vehicle-Telemetry-Panel
+python -m venv venv
+venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+**Linux / macOS**: the same, with `python3 -m venv venv` and `source venv/bin/activate`.
 
 ## Run
 
 ```bash
-uvicorn src.server:app --reload
+python -m uvicorn src.server:app --reload
 ```
 
 Then open **http://127.0.0.1:8000** in a browser, pick a replay speed, and
-click "Start Replay."
+click "Start Replay." At 1x the 60-second log plays in real time; the controller-overtemp
+fault banner fires at t≈41.6 s (about 4 s in at 10x).
+
+| Check | Command | What you should see |
+|---|---|---|
+| Tests | `pytest tests/` | `7 passed` |
+| Timing benchmark | `python scripts/bench_replay.py --speed 10` | 4,805 frames at ~800 frames/s, p95 jitter around 1 ms |
+| Signal list (API) | open http://127.0.0.1:8000/api/signals | JSON of every DBC message and its signals |
 
 ## Demo scenario
 
-Uses the same synthetic fault scenario as `can-diagnostic-assistant`: ~60
+Uses the same synthetic fault scenario as `llm-diagnostic-assistant`: ~60
 seconds of driving where sustained high throttle causes the motor controller
 to overheat, trips a `P0C31_CONTROLLER_OVERTEMP` DTC at t≈41.6s, and the
 drivetrain enters a derate state while cooling. Watch the Motor & Controller
@@ -82,8 +102,10 @@ Set two environment variables before starting the server:
 ```bash
 export CAN_DBC_PATH=/path/to/your.dbc
 export CAN_LOG_PATH=/path/to/your.log
-uvicorn src.server:app --reload
+python -m uvicorn src.server:app --reload
 ```
+
+On Windows PowerShell: `$env:CAN_DBC_PATH="C:\path\to\your.dbc"` and `$env:CAN_LOG_PATH="C:\path\to\your.log"`.
 
 Log format must be candump `-L` style text lines:
 ```
