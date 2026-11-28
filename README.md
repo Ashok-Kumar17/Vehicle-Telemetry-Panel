@@ -65,7 +65,7 @@ git clone https://github.com/Ashok-Kumar17/Vehicle-Telemetry-Panel.git
 cd Vehicle-Telemetry-Panel
 python -m venv venv
 venv\Scripts\activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 **Linux / macOS**: the same, with `python3 -m venv venv` and `source venv/bin/activate`.
